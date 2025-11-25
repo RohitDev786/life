@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Daily Planner</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        * { font-family: 'Poppins', sans-serif; }
+        .tab-active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .progress-ring { transform: rotate(-90deg); }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white p-6 shadow-lg">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold"><i class="fas fa-calendar-check mr-2"></i>Life Daily Planner</h1>
+                <p class="text-purple-200 text-sm" id="currentDate"></p>
+            </div>
+            <div class="text-right">
+                <p class="text-2xl font-bold" id="currentTime"></p>
+                <p class="text-purple-200 text-sm">Stay Organized</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex overflow-x-auto scrollbar-hide py-2 gap-2">
+                <button onclick="showTab('tasks')" id="tab-tasks" class="tab-btn tab-active px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all">
+                    <i class="fas fa-tasks mr-1"></i> Tasks
+                </button>
+                <button onclick="showTab('study')" id="tab-study" class="tab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap bg-gray-100 hover:bg-gray-200 transition-all">
+                    <i class="fas fa-book mr-1"></i> Study
+                </button>
+                <button onclick="showTab('fitness')" id="tab-fitness" class="tab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap bg-gray-100 hover:bg-gray-200 transition-all">
+                    <i class="fas fa-heartbeat mr-1"></i> Fitness
+                </button>
+                <button onclick="showTab('workout')" id="tab-workout" class="tab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap bg-gray-100 hover:bg-gray-200 transition-all">
+                    <i class="fas fa-dumbbell mr-1"></i> Workout
+                </button>
+                <button onclick="showTab('yoga')" id="tab-yoga" class="tab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap bg-gray-100 hover:bg-gray-200 transition-all">
+                    <i class="fas fa-spa mr-1"></i> Yoga
+                </button>
+                <button onclick="showTab('medication')" id="tab-medication" class="tab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap bg-gray-100 hover:bg-gray-200 transition-all">
+                    <i class="fas fa-pills mr-1"></i> Medication
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto p-4 md:p-6">
+        
+        <section class="mb-6">
+            <div class="bg-white rounded-2xl p-6 card-shadow">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                        <p class="text-sm text-gray-500 uppercase tracking-wide">Owner Dashboard</p>
+                        <h2 class="text-2xl font-bold text-gray-800">Welcome back, <span class="text-purple-600" id="ownerNameDisplay">You</span>!</h2>
+                        <p class="text-gray-500 text-sm">Everything in this planner is curated by you.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+                        <input id="ownerNameInput" type="text" placeholder="Enter your name" class="flex-1 px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <button onclick="saveOwnerName()" class="px-4 py-2 gradient-bg text-white rounded-xl font-medium hover:opacity-90 transition">Save</button>
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                    <div class="p-4 bg-purple-50 rounded-xl border border-purple-100">
+                        <p class="text-sm text-gray-500">Total Tasks</p>
+                        <p class="text-3xl font-bold text-gray-800" id="ownerTaskCount">0</p>
+                        <p class="text-xs text-gray-500">Completed: <span id="ownerCompletedTasks">0</span></p>
+                    </div>
+                    <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                        <p class="text-sm text-gray-500">Study Hours</p>
+                        <p class="text-3xl font-bold text-gray-800" id="ownerStudyHours">0.0h</p>
+                        <p class="text-xs text-gray-500">Keep up the grind</p>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded-xl border border-green-100">
+                        <p class="text-sm text-gray-500">Active Minutes</p>
+                        <p class="text-3xl font-bold text-gray-800" id="ownerActiveMins">0</p>
+                        <p class="text-xs text-gray-500">From fitness tracker</p>
+                    </div>
+                    <div class="p-4 bg-red-50 rounded-xl border border-red-100">
+                        <p class="text-sm text-gray-500">Pending Medications</p>
+                        <p class="text-3xl font-bold text-gray-800" id="ownerPendingMeds">0</p>
+                        <p class="text-xs text-gray-500">Don't miss a dose</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tasks Section -->
+        <section id="section-tasks" class="tab-section">
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-plus-circle text-purple-500 mr-2"></i>Add Task</h2>
+                    <div class="space-y-4">
+                        <input type="text" id="taskInput" placeholder="Task name..." class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <select id="taskPriority" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <option value="low">Low Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="high">High Priority</option>
+                        </select>
+                        <input type="time" id="taskTime" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <button onclick="addTask()" class="w-full gradient-bg text-white py-3 rounded-xl font-medium hover:opacity-90 transition">Add Task</button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-list text-purple-500 mr-2"></i>Today's Tasks</h2>
+                    <div id="taskList" class="space-y-3 max-h-80 overflow-y-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Study Section -->
+        <section id="section-study" class="tab-section hidden">
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-clock text-blue-500 mr-2"></i>Study Timer</h2>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-gray-800 mb-4" id="studyTimer">25:00</div>
+                        <div class="flex justify-center gap-2 mb-4">
+                            <button onclick="startStudyTimer()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600"><i class="fas fa-play"></i></button>
+                            <button onclick="pauseStudyTimer()" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600"><i class="fas fa-pause"></i></button>
+                            <button onclick="resetStudyTimer()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"><i class="fas fa-redo"></i></button>
+                        </div>
+                        <p class="text-gray-500 text-sm">Pomodoro Technique</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-book-open text-blue-500 mr-2"></i>Add Subject</h2>
+                    <div class="space-y-3">
+                        <input type="text" id="subjectInput" placeholder="Subject name..." class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <input type="number" id="studyGoal" placeholder="Goal (hours)" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button onclick="addSubject()" class="w-full bg-blue-500 text-white py-3 rounded-xl font-medium hover:bg-blue-600 transition">Add Subject</button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-graduation-cap text-blue-500 mr-2"></i>Subjects</h2>
+                    <div id="subjectList" class="space-y-3 max-h-60 overflow-y-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fitness Section -->
+        <section id="section-fitness" class="tab-section hidden">
+            <div class="grid md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-gradient-to-br from-pink-500 to-rose-500 rounded-2xl p-6 text-white card-shadow">
+                    <i class="fas fa-fire text-3xl mb-2"></i>
+                    <p class="text-pink-100 text-sm">Calories Burned</p>
+                    <p class="text-3xl font-bold" id="caloriesDisplay">0</p>
+                </div>
+                <div class="bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl p-6 text-white card-shadow">
+                    <i class="fas fa-shoe-prints text-3xl mb-2"></i>
+                    <p class="text-blue-100 text-sm">Steps</p>
+                    <p class="text-3xl font-bold" id="stepsDisplay">0</p>
+                </div>
+                <div class="bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl p-6 text-white card-shadow">
+                    <i class="fas fa-road text-3xl mb-2"></i>
+                    <p class="text-green-100 text-sm">Distance (km)</p>
+                    <p class="text-3xl font-bold" id="distanceDisplay">0</p>
+                </div>
+                <div class="bg-gradient-to-br from-purple-500 to-violet-500 rounded-2xl p-6 text-white card-shadow">
+                    <i class="fas fa-clock text-3xl mb-2"></i>
+                    <p class="text-purple-100 text-sm">Active Minutes</p>
+                    <p class="text-3xl font-bold" id="activeMinDisplay">0</p>
+                </div>
+            </div>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-plus text-green-500 mr-2"></i>Log Activity</h2>
+                    <div class="space-y-3">
+                        <select id="activityType" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                            <option value="walking">Walking</option>
+                            <option value="running">Running</option>
+                            <option value="cycling">Cycling</option>
+                            <option value="swimming">Swimming</option>
+                        </select>
+                        <input type="number" id="activityDuration" placeholder="Duration (minutes)" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                        <button onclick="logActivity()" class="w-full bg-green-500 text-white py-3 rounded-xl font-medium hover:bg-green-600">Log Activity</button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-history text-green-500 mr-2"></i>Activity Log</h2>
+                    <div id="activityLog" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workout Section -->
+        <section id="section-workout" class="tab-section hidden">
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-calendar-alt text-orange-500 mr-2"></i>Plan Workout</h2>
+                    <div class="space-y-3">
+                        <select id="workoutDay" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                            <option value="monday">Monday</option>
+                            <option value="tuesday">Tuesday</option>
+                            <option value="wednesday">Wednesday</option>
+                            <option value="thursday">Thursday</option>
+                            <option value="friday">Friday</option>
+                            <option value="saturday">Saturday</option>
+                            <option value="sunday">Sunday</option>
+                        </select>
+                        <select id="workoutType" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                            <option value="chest">Chest & Triceps</option>
+                            <option value="back">Back & Biceps</option>
+                            <option value="legs">Legs & Glutes</option>
+                            <option value="shoulders">Shoulders & Abs</option>
+                            <option value="cardio">Cardio</option>
+                            <option value="fullbody">Full Body</option>
+                            <option value="rest">Rest Day</option>
+                        </select>
+                        <input type="text" id="workoutExercises" placeholder="Exercises (comma separated)" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                        <button onclick="addWorkout()" class="w-full bg-orange-500 text-white py-3 rounded-xl font-medium hover:bg-orange-600">Add to Plan</button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-dumbbell text-orange-500 mr-2"></i>Weekly Plan</h2>
+                    <div id="workoutPlan" class="space-y-2 max-h-80 overflow-y-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Yoga Section -->
+        <section id="section-yoga" class="tab-section hidden">
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-om text-teal-500 mr-2"></i>Yoga Session</h2>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-gray-800 mb-4" id="yogaTimer">15:00</div>
+                        <select id="yogaDuration" class="w-full px-4 py-3 border border-gray-200 rounded-xl mb-4" onchange="setYogaDuration()">
+                            <option value="5">5 Minutes</option>
+                            <option value="10">10 Minutes</option>
+                            <option value="15" selected>15 Minutes</option>
+                            <option value="30">30 Minutes</option>
+                            <option value="45">45 Minutes</option>
+                            <option value="60">60 Minutes</option>
+                        </select>
+                        <div class="flex justify-center gap-2">
+                            <button onclick="startYogaTimer()" class="bg-teal-500 text-white px-4 py-2 rounded-lg hover:bg-teal-600"><i class="fas fa-play"></i></button>
+                            <button onclick="pauseYogaTimer()" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600"><i class="fas fa-pause"></i></button>
+                            <button onclick="resetYogaTimer()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"><i class="fas fa-redo"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-list-check text-teal-500 mr-2"></i>Yoga Poses</h2>
+                    <div class="space-y-2" id="yogaPoses">
+                        <div class="flex items-center p-3 bg-teal-50 rounded-lg"><input type="checkbox" class="mr-3 w-5 h-5 accent-teal-500"> Mountain Pose</div>
+                        <div class="flex items-center p-3 bg-teal-50 rounded-lg"><input type="checkbox" class="mr-3 w-5 h-5 accent-teal-500"> Downward Dog</div>
+                        <div class="flex items-center p-3 bg-teal-50 rounded-lg"><input type="checkbox" class="mr-3 w-5 h-5 accent-teal-500"> Warrior I</div>
+                        <div class="flex items-center p-3 bg-teal-50 rounded-lg"><input type="checkbox" class="mr-3 w-5 h-5 accent-teal-500"> Warrior II</div>
+                        <div class="flex items-center p-3 bg-teal-50 rounded-lg"><input type="checkbox" class="mr-3 w-5 h-5 accent-teal-500"> Tree Pose</div>
+                        <div class="flex items-center p-3 bg-teal-50 rounded-lg"><input type="checkbox" class="mr-3 w-5 h-5 accent-teal-500"> Child's Pose</div>
+                        <div class="flex items-center p-3 bg-teal-50 rounded-lg"><input type="checkbox" class="mr-3 w-5 h-5 accent-teal-500"> Savasana</div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-chart-line text-teal-500 mr-2"></i>Yoga Stats</h2>
+                    <div class="space-y-4">
+                        <div class="bg-teal-50 p-4 rounded-xl">
+                            <p class="text-gray-600 text-sm">Total Sessions</p>
+                            <p class="text-2xl font-bold text-teal-600" id="yogaSessions">0</p>
+                        </div>
+                        <div class="bg-teal-50 p-4 rounded-xl">
+                            <p class="text-gray-600 text-sm">Total Minutes</p>
+                            <p class="text-2xl font-bold text-teal-600" id="yogaMinutes">0</p>
+                        </div>
+                        <div class="bg-teal-50 p-4 rounded-xl">
+                            <p class="text-gray-600 text-sm">Current Streak</p>
+                            <p class="text-2xl font-bold text-teal-600" id="yogaStreak">0 days</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Medication Section -->
+        <section id="section-medication" class="tab-section hidden">
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-prescription-bottle text-red-500 mr-2"></i>Add Medication</h2>
+                    <div class="space-y-3">
+                        <input type="text" id="medName" placeholder="Medication name" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                        <input type="text" id="medDosage" placeholder="Dosage (e.g., 500mg)" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                        <select id="medFrequency" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                            <option value="once">Once Daily</option>
+                            <option value="twice">Twice Daily</option>
+                            <option value="thrice">Three Times Daily</option>
+                            <option value="asneeded">As Needed</option>
+                        </select>
+                        <input type="time" id="medTime" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                        <button onclick="addMedication()" class="w-full bg-red-500 text-white py-3 rounded-xl font-medium hover:bg-red-600">Add Medication</button>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 card-shadow">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-pills text-red-500 mr-2"></i>Medication Schedule</h2>
+                    <div id="medicationList" class="space-y-3 max-h-80 overflow-y-auto"></div>
+                </div>
+            </div>
+            <div class="mt-6 bg-white rounded-2xl p-6 card-shadow">
+                <h2 class="text-xl font-bold text-gray-800 mb-4"><i class="fas fa-bell text-red-500 mr-2"></i>Today's Reminders</h2>
+                <div id="medReminders" class="grid md:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Initialize data from localStorage
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let subjects = JSON.parse(localStorage.getItem('subjects')) || [];
+        let fitnessData = JSON.parse(localStorage.getItem('fitnessData')) || { calories: 0, steps: 0, distance: 0, activeMin: 0, activities: [] };
+        let workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+        let yogaData = JSON.parse(localStorage.getItem('yogaData')) || { sessions: 0, minutes: 0, streak: 0 };
+        let medications = JSON.parse(localStorage.getItem('medications')) || [];
+        let ownerName = localStorage.getItem('ownerName') || 'You';
+
+        // Study Timer
+        let studyTime = 25 * 60;
+        let studyInterval = null;
+
+        // Yoga Timer
+        let yogaTime = 15 * 60;
+        let yogaInterval = null;
+
+        // Update Date & Time
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+        updateOwnerPanel();
+
+        function saveOwnerName() {
+            const input = document.getElementById('ownerNameInput');
+            const name = input.value.trim() || 'You';
+            ownerName = name;
+            localStorage.setItem('ownerName', ownerName);
+            input.value = '';
+            updateOwnerPanel();
+        }
+
+        function updateOwnerPanel() {
+            const nameDisplay = document.getElementById('ownerNameDisplay');
+            if (nameDisplay) nameDisplay.textContent = ownerName;
+            const nameInput = document.getElementById('ownerNameInput');
+            if (nameInput) nameInput.placeholder = `Owner: ${ownerName}`;
+
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(t => t.completed).length;
+            const studyHours = subjects.reduce((sum, subj) => sum + (parseFloat(subj.studied) || 0), 0);
+            const pendingMeds = medications.filter(m => !m.taken).length;
+
+            const taskCountEl = document.getElementById('ownerTaskCount');
+            if (taskCountEl) taskCountEl.textContent = totalTasks;
+            const completedEl = document.getElementById('ownerCompletedTasks');
+            if (completedEl) completedEl.textContent = completedTasks;
+            const studyEl = document.getElementById('ownerStudyHours');
+            if (studyEl) studyEl.textContent = `${studyHours.toFixed(1)}h`;
+            const activeEl = document.getElementById('ownerActiveMins');
+            if (activeEl) activeEl.textContent = fitnessData.activeMin;
+            const pendingEl = document.getElementById('ownerPendingMeds');
+            if (pendingEl) pendingEl.textContent = pendingMeds;
+        }
+
+        // Tab Navigation
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-section').forEach(section => section.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('bg-gray-100');
+            });
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('bg-gray-100');
+        }
+
+        // TASKS
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const priority = document.getElementById('taskPriority').value;
+            const time = document.getElementById('taskTime').value;
+            if (input.value.trim()) {
+                tasks.push({ id: Date.now(), text: input.value, priority, time, completed: false });
+                saveTasks();
+                renderTasks();
+                input.value = '';
+            }
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(t => t.id === id ? {...t, completed: !t.completed} : t);
+            saveTasks();
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveTasks();
+            renderTasks();
+        }
+
+        function saveTasks() { localStorage.setItem('tasks', JSON.stringify(tasks)); }
+
+        function renderTasks() {
+            const list = document.getElementById('taskList');
+            const priorityColors = { high: 'border-red-500 bg-red-50', medium: 'border-yellow-500 bg-yellow-50', low: 'border-green-500 bg-green-50' };
+            list.innerHTML = tasks.length ? tasks.map(t => `
+                <div class="flex items-center justify-between p-3 border-l-4 ${priorityColors[t.priority]} rounded-lg ${t.completed ? 'opacity-50' : ''}">
+                    <div class="flex items-center">
+                        <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTask(${t.id})" class="w-5 h-5 mr-3 accent-purple-500">
+                        <div>
+                            <p class="${t.completed ? 'line-through' : ''} font-medium">${t.text}</p>
+                            <p class="text-xs text-gray-500">${t.time || 'No time set'}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteTask(${t.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('') : '<p class="text-gray-400 text-center py-4">No tasks yet</p>';
+            updateOwnerPanel();
+        }
+
+        // STUDY
+        function startStudyTimer() {
+            if (!studyInterval) {
+                studyInterval = setInterval(() => {
+                    if (studyTime > 0) {
+                        studyTime--;
+                        updateStudyDisplay();
+                    } else {
+                        clearInterval(studyInterval);
+                        studyInterval = null;
+                        alert('Study session complete! Take a break.');
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseStudyTimer() { clearInterval(studyInterval); studyInterval = null; }
+        function resetStudyTimer() { pauseStudyTimer(); studyTime = 25 * 60; updateStudyDisplay(); }
+        function updateStudyDisplay() {
+            const mins = Math.floor(studyTime / 60);
+            const secs = studyTime % 60;
+            document.getElementById('studyTimer').textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function addSubject() {
+            const name = document.getElementById('subjectInput').value;
+            const goal = document.getElementById('studyGoal').value;
+            if (name.trim()) {
+                subjects.push({ id: Date.now(), name, goal: goal || 1, studied: 0 });
+                localStorage.setItem('subjects', JSON.stringify(subjects));
+                renderSubjects();
+                document.getElementById('subjectInput').value = '';
+                document.getElementById('studyGoal').value = '';
+            }
+        }
+
+        function addStudyHour(id) {
+            subjects = subjects.map(s => s.id === id ? {...s, studied: s.studied + 0.5} : s);
+            localStorage.setItem('subjects', JSON.stringify(subjects));
+            renderSubjects();
+        }
+
+        function renderSubjects() {
+            const list = document.getElementById('subjectList');
+            list.innerHTML = subjects.length ? subjects.map(s => `
+                <div class="p-3 bg-blue-50 rounded-lg">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-medium">${s.name}</span>
+                        <button onclick="addStudyHour(${s.id})" class="text-blue-500 text-sm">+30min</button>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-blue-500 h-2 rounded-full" style="width: ${Math.min((s.studied / s.goal) * 100, 100)}%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">${s.studied}/${s.goal}h</p>
+                </div>
+            `).join('') : '<p class="text-gray-400 text-center py-4">No subjects yet</p>';
+            updateOwnerPanel();
+        }
+
+        // FITNESS
+        function logActivity() {
+            const type = document.getElementById('activityType').value;
+            const duration = parseInt(document.getElementById('activityDuration').value) || 0;
+            if (duration > 0) {
+                const caloriesPerMin = { walking: 5, running: 10, cycling: 8, swimming: 9 };
+                const stepsPerMin = { walking: 100, running: 150, cycling: 0, swimming: 0 };
+                const distPerMin = { walking: 0.08, running: 0.15, cycling: 0.4, swimming: 0.05 };
+                
+                fitnessData.calories += duration * caloriesPerMin[type];
+                fitnessData.steps += duration * stepsPerMin[type];
+                fitnessData.distance += parseFloat((duration * distPerMin[type]).toFixed(2));
+                fitnessData.activeMin += duration;
+                fitnessData.activities.unshift({ type, duration, time: new Date().toLocaleTimeString() });
+                
+                localStorage.setItem('fitnessData', JSON.stringify(fitnessData));
+                updateFitnessDisplay();
+                document.getElementById('activityDuration').value = '';
+            }
+        }
+
+        function updateFitnessDisplay() {
+            document.getElementById('caloriesDisplay').textContent = fitnessData.calories;
+            document.getElementById('stepsDisplay').textContent = fitnessData.steps;
+            document.getElementById('distanceDisplay').textContent = fitnessData.distance.toFixed(1);
+            document.getElementById('activeMinDisplay').textContent = fitnessData.activeMin;
+            
+            const log = document.getElementById('activityLog');
+            log.innerHTML = fitnessData.activities.length ? fitnessData.activities.slice(0, 10).map(a => `
+                <div class="flex justify-between p-2 bg-green-50 rounded-lg">
+                    <span class="capitalize">${a.type}</span>
+                    <span>${a.duration} min</span>
+                </div>
+            `).join('') : '<p class="text-gray-400 text-center py-4">No activities logged</p>';
+            updateOwnerPanel();
+        }
+
+        // WORKOUT
+        function addWorkout() {
+            const day = document.getElementById('workoutDay').value;
+            const type = document.getElementById('workoutType').value;
+            const exercises = document.getElementById('workoutExercises').value;
+            
+            workouts = workouts.filter(w => w.day !== day);
+            workouts.push({ day, type, exercises });
+            localStorage.setItem('workouts', JSON.stringify(workouts));
+            renderWorkouts();
+            document.getElementById('workoutExercises').value = '';
+        }
+
+        function renderWorkouts() {
+            const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+            const typeColors = { chest: 'bg-red-100', back: 'bg-blue-100', legs: 'bg-green-100', shoulders: 'bg-yellow-100', cardio: 'bg-pink-100', fullbody: 'bg-purple-100', rest: 'bg-gray-100' };
+            const plan = document.getElementById('workoutPlan');
+            plan.innerHTML = days.map(day => {
+                const workout = workouts.find(w => w.day === day);
+                return `
+                    <div class="p-3 ${workout ? typeColors[workout.type] : 'bg-gray-50'} rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <span class="font-medium capitalize">${day}</span>
+                            <span class="text-sm capitalize">${workout ? workout.type.replace('fullbody', 'Full Body') : 'Not planned'}</span>
+                        </div>
+                        ${workout && workout.exercises ? `<p class="text-xs text-gray-500 mt-1">${workout.exercises}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // YOGA
+        function setYogaDuration() {
+            const mins = parseInt(document.getElementById('yogaDuration').value);
+            yogaTime = mins * 60;
+            updateYogaDisplay();
+        }
+
+        function startYogaTimer() {
+            if (!yogaInterval) {
+                yogaInterval = setInterval(() => {
+                    if (yogaTime > 0) {
+                        yogaTime--;
+                        updateYogaDisplay();
+                    } else {
+                        clearInterval(yogaInterval);
+                        yogaInterval = null;
+                        yogaData.sessions++;
+                        yogaData.minutes += parseInt(document.getElementById('yogaDuration').value);
+                        localStorage.setItem('yogaData', JSON.stringify(yogaData));
+                        updateYogaStats();
+                        alert('Yoga session complete! Namaste 🧘');
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseYogaTimer() { clearInterval(yogaInterval); yogaInterval = null; }
+        function resetYogaTimer() { pauseYogaTimer(); setYogaDuration(); }
+        function updateYogaDisplay() {
+            const mins = Math.floor(yogaTime / 60);
+            const secs = yogaTime % 60;
+            document.getElementById('yogaTimer').textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateYogaStats() {
+            document.getElementById('yogaSessions').textContent = yogaData.sessions;
+            document.getElementById('yogaMinutes').textContent = yogaData.minutes;
+            document.getElementById('yogaStreak').textContent = yogaData.streak + ' days';
+        }
+
+        // MEDICATION
+        function addMedication() {
+            const name = document.getElementById('medName').value;
+            const dosage = document.getElementById('medDosage').value;
+            const frequency = document.getElementById('medFrequency').value;
+            const time = document.getElementById('medTime').value;
+            
+            if (name.trim()) {
+                medications.push({ id: Date.now(), name, dosage, frequency, time, taken: false });
+                localStorage.setItem('medications', JSON.stringify(medications));
+                renderMedications();
+                document.getElementById('medName').value = '';
+                document.getElementById('medDosage').value = '';
+                document.getElementById('medTime').value = '';
+            }
+        }
+
+        function toggleMedication(id) {
+            medications = medications.map(m => m.id === id ? {...m, taken: !m.taken} : m);
+            localStorage.setItem('medications', JSON.stringify(medications));
+            renderMedications();
+        }
+
+        function deleteMedication(id) {
+            medications = medications.filter(m => m.id !== id);
+            localStorage.setItem('medications', JSON.stringify(medications));
+            renderMedications();
+        }
+
+        function renderMedications() {
+            const list = document.getElementById('medicationList');
+            const freqText = { once: 'Once Daily', twice: 'Twice Daily', thrice: '3x Daily', asneeded: 'As Needed' };
+            
+            list.innerHTML = medications.length ? medications.map(m => `
+                <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border-l-4 ${m.taken ? 'border-green-500' : 'border-red-500'}">
+                    <div class="flex items-center">
+                        <input type="checkbox" ${m.taken ? 'checked' : ''} onchange="toggleMedication(${m.id})" class="w-5 h-5 mr-3 accent-red-500">
+                        <div>
+                            <p class="font-medium">${m.name} <span class="text-sm text-gray-500">(${m.dosage})</span></p>
+                            <p class="text-xs text-gray-500">${freqText[m.frequency]} • ${m.time || 'Anytime'}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteMedication(${m.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('') : '<p class="text-gray-400 text-center py-4">No medications added</p>';
+
+            const reminders = document.getElementById('medReminders');
+            reminders.innerHTML = medications.filter(m => !m.taken).map(m => `
+                <div class="p-4 bg-gradient-to-r from-red-50 to-pink-50 rounded-xl border border-red-200">
+                    <div class="flex items-center">
+                        <i class="fas fa-bell text-red-500 mr-3 text-xl"></i>
+                        <div>
+                            <p class="font-medium">${m.name}</p>
+                            <p class="text-sm text-gray-500">${m.time || 'Take when needed'}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('') || '<p class="text-gray-400 text-center py-4 col-span-3">All medications taken! ✓</p>';
+
+            updateOwnerPanel();
+        }
+
+        // Initialize
+        renderTasks();
+        renderSubjects();
+        updateFitnessDisplay();
+        renderWorkouts();
+        updateYogaStats();
+        renderMedications();
+    </script>
+</body>
+</html>
